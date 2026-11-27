@@ -1,8 +1,8 @@
 class Upswatch < Formula
   desc "Shut a Mac down when its Megatec / Voltronic USB UPS runs out of time"
   homepage "https://github.com/limeburst/upswatch"
-  url "https://github.com/limeburst/upswatch/archive/refs/tags/v0.4.2.tar.gz"
-  sha256 "6100cfcf90388a111bda556326c9c81961dac2b267b200790681cf050559c203"
+  url "https://github.com/limeburst/upswatch/archive/refs/tags/v0.5.0.tar.gz"
+  sha256 "b2bff7040f9a4cf1c333f083b59aaf8cce16d080d68d5fe2095412aedea63a62"
   license "MIT"
   head "https://github.com/limeburst/upswatch.git", branch: "main"
 
