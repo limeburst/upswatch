@@ -57,6 +57,11 @@ struct Status: Equatable {
                words.joined(separator: " "), inputVolts, outputVolts, loadPercent, batteryVolts)
     }
 
+    /// The keys of json that are numbers read off the UPS, which move a
+    /// little from one reading to the next.
+    static let readingKeys = ["input_volts", "output_volts", "load_percent",
+                              "frequency", "battery_volts", "temperature"]
+
     var json: [String: Any] {
         func d(_ x: Double) -> NSDecimalNumber { NSDecimalNumber(string: String(format: "%.1f", x)) }
         var j: [String: Any] = [

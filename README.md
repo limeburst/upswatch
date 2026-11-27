@@ -79,12 +79,18 @@ The estimate is in the log, the state file (`charge_percent`) and the hooks'
 
 ## The state file
 
-With `--state-file`, upswatch rewrites it every interval, as JSON: the last
+With `--state-file`, upswatch keeps it as JSON: the last
 reading (`status`, the voltages, `load_percent`, `charge_percent` and
 `on_battery_since` on battery, as of `time`), and whether the UPS is on USB
 (`usb_attached`) and answering (`answering`) now, with the settings in
-effect (`settings`). The file's own age says
-whether upswatch is running. Unplugging the UPS's USB is `lost` at once: an
+effect (`settings`). It is rewritten at once when any of that changes but
+the reading's numbers (the voltages, load, frequency and temperature), with
+each reading while on battery, and otherwise every `--state-every` seconds
+(10 by default; 0 for every interval): the numbers wander by a tenth of a
+volt from one reading to the next, and a file rewritten each second for that
+was a few hundred thousand writes a day to the Mac's SSD. The file's own age
+says whether upswatch is running: older than `--state-every` and a few
+seconds, it is not. Unplugging the UPS's USB is `lost` at once: an
 event, and `usb_attached: false`.
 
 ## Install

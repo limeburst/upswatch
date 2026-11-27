@@ -18,6 +18,8 @@ final class Watcher {
     private var shutdownStarted = false
     private var battery: BatteryModel
     private var charge: Double?
+    private var stateKey: Data?
+    private var stateWritten = Date.distantPast
 
     init(_ o: Options) {
         self.o = o
@@ -225,23 +227,37 @@ final class Watcher {
         return e
     }
 
-    /// The state file, written every interval: the last reading (as of
-    /// "time"), and whether the UPS is on USB and answering now. Its own age
-    /// says whether upswatch is running.
+    /// The state file: the last reading (as of "time"), and whether the UPS
+    /// is on USB and answering now. Rewritten at once when anything in it
+    /// but the reading's numbers changes, and on battery with each reading;
+    /// otherwise at most every --state-every seconds, so that the numbers
+    /// wandering by a tenth of a volt do not rewrite it every second. Its
+    /// own age says whether upswatch is running.
     private func writeState() {
         guard let path = o.stateFile else { return }
+        let now = Date()
         let iso = ISO8601DateFormatter()
         var j: [String: Any] = last?.json ?? [:]
         j["usb_attached"] = link.attached
         j["answering"] = lastContact != nil && !lost
-            && Date().timeIntervalSince(lastContact!) < max(o.timeout, o.interval) * 2 + 1
+            && now.timeIntervalSince(lastContact!) < max(o.timeout, o.interval) * 2 + 1
         if let t = lastContact { j["time"] = iso.string(from: t) }
         if let c = charge { j["charge_percent"] = Int(c.rounded()) }
         if let since = onBatterySince { j["on_battery_since"] = iso.string(from: since) }
         j["settings"] = SettingsFile.json(o)
         if let a = lastAction { j["last_action"] = a }
+
+        var key = j
+        if last?.onBattery != true {
+            for k in Status.readingKeys { key[k] = nil }
+            key["time"] = nil
+        }
+        let keyData = try? JSONSerialization.data(withJSONObject: key, options: [.sortedKeys])
+        guard keyData != stateKey || now.timeIntervalSince(stateWritten) >= o.stateEvery else { return }
         guard let data = try? JSONSerialization.data(withJSONObject: j, options: [.sortedKeys]) else { return }
-        try? data.write(to: URL(fileURLWithPath: path), options: .atomic)
+        guard (try? data.write(to: URL(fileURLWithPath: path), options: .atomic)) != nil else { return }
+        stateKey = keyData
+        stateWritten = now
     }
 }
 

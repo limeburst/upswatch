@@ -1,6 +1,6 @@
 import Foundation
 
-let version = "0.4.2"
+let version = "0.5.0"
 
 let usage = """
 usage: upswatch [options]
@@ -74,9 +74,13 @@ Other:
                           over what these options say
   --control-dir PATH      run the actions asked for there: a file each,
                           holding beeper, test or cancel (README: Actions)
-  --state-file PATH       keep the state there, as JSON, rewritten every
-                          interval: the last reading (as of "time"),
-                          usb_attached and answering
+  --state-file PATH       keep the state there, as JSON: the last reading
+                          (as of "time"), usb_attached and answering;
+                          rewritten when anything but the reading's
+                          numbers changes, with each reading on battery,
+                          and otherwise every --state-every
+  --state-every SECONDS   on line power, rewrite the state file at least
+                          this often (default 10; 0 for every interval)
   --heartbeat SECONDS     log the reading at least this often (default 300)
   --once                  print one reading as JSON and exit (1 when none)
   --send CMD              send CMD to the UPS, print its reply if any, and
@@ -103,6 +107,7 @@ struct Options {
     var shutdownCommand = "/sbin/shutdown -h now"
     var dryRun = false
     var stateFile: String?
+    var stateEvery = 10.0
     var heartbeat = 300.0
     var once = false
     var upsOffDelay = 0.0
@@ -155,6 +160,7 @@ struct Options {
             case "--shutdown-command": shutdownCommand = try value(a)
             case "--dry-run": dryRun = true
             case "--state-file": stateFile = try value(a)
+            case "--state-every": stateEvery = try number(a)
             case "--heartbeat": heartbeat = try number(a)
             case "--once": once = true
             case "--send": send = try value(a)
